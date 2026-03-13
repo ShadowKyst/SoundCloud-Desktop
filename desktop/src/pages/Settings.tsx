@@ -344,9 +344,11 @@ const ThemeSection = React.memo(function ThemeSection() {
   const accentColor = useSettingsStore((s) => s.accentColor);
   const backgroundImage = useSettingsStore((s) => s.backgroundImage);
   const backgroundOpacity = useSettingsStore((s) => s.backgroundOpacity);
+  const showWallpaperInFocusMode = useSettingsStore((s) => s.showWallpaperInFocusMode);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setBackgroundOpacity = useSettingsStore((s) => s.setBackgroundOpacity);
   const resetTheme = useSettingsStore((s) => s.resetTheme);
+  const setShowWallpaperInFocusMode = useSettingsStore((s) => s.setShowWallpaperInFocusMode);
 
   const colorInputRef = useRef<HTMLInputElement>(null);
 
@@ -398,6 +400,27 @@ const ThemeSection = React.memo(function ThemeSection() {
 
       {/* Background Image */}
       <WallpaperPicker />
+
+      <div className="flex items-center justify-between py-2 border-t border-white/[0.04] mt-2 pt-4">
+        <div className="space-y-0.5">
+          <p className="text-[13px] text-white/80 font-medium">
+            {t('settings.showWallpaperInFocus', 'Фон в режиме обложки')}
+          </p>
+          <p className="text-[11px] text-white/30">
+            {t('settings.showWallpaperInFocusHint', 'Использовать текущие обои при просмотре обложки на весь экран')}
+          </p>
+        </div>
+        <button
+          onClick={() => setShowWallpaperInFocusMode(!showWallpaperInFocusMode)}
+          className={`w-10 h-5 rounded-full transition-all relative cursor-pointer ${
+            showWallpaperInFocusMode ? 'bg-accent shadow-[0_0_10px_var(--color-accent-glow)]' : 'bg-white/10'
+          }`}
+        >
+          <div className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-transform ${
+            showWallpaperInFocusMode ? 'translate-x-5' : 'translate-x-0'
+          }`} />
+        </button>
+      </div>
 
       {/* Background Opacity */}
       {backgroundImage && (

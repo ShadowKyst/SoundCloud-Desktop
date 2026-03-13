@@ -12,6 +12,8 @@ export interface SettingsState {
   setBackgroundOpacity: (opacity: number) => void;
   setGlassBlur: (blur: number) => void;
   resetTheme: () => void;
+  showWallpaperInFocusMode: boolean;
+setShowWallpaperInFocusMode: (val: boolean) => void;
 }
 
 const DEFAULTS = {
@@ -19,6 +21,7 @@ const DEFAULTS = {
   backgroundImage: '',
   backgroundOpacity: 0.15,
   glassBlur: 40,
+  showWallpaperInFocusMode: false,
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -30,6 +33,7 @@ export const useSettingsStore = create<SettingsState>()(
       setBackgroundOpacity: (backgroundOpacity) => set({ backgroundOpacity }),
       setGlassBlur: (glassBlur) => set({ glassBlur }),
       resetTheme: () => set(DEFAULTS),
+      setShowWallpaperInFocusMode: (showWallpaperInFocusMode) => set({ showWallpaperInFocusMode }),
     }),
     {
       name: 'sc-settings',

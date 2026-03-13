@@ -26,6 +26,8 @@ import {
 import { optimisticToggleLike } from '../../lib/likes';
 import { useLyricsStore } from '../../stores/lyrics';
 import { type Track, usePlayerStore } from '../../stores/player';
+import { useSettingsStore } from '../../stores/settings';
+import { getWallpaperUrl } from '../../lib/cache';
 
 /* ── Progress Slider ─────────────────────────────────────────── */
 
@@ -311,6 +313,12 @@ const TrackInfo = React.memo(() => {
   const artworkFull = art(currentTrack?.artwork_url, 't500x500');
   const [artOpen, setArtOpen] = useState(false);
 
+  // Настройки фона
+  const bgName = useSettingsStore((s) => s.backgroundImage);
+  const bgOpacity = useSettingsStore((s) => s.backgroundOpacity);
+  const showWallpaper = useSettingsStore((s) => s.showWallpaperInFocusMode);
+  const bgUrl = bgName ? getWallpaperUrl(bgName) : null;
+
   // Фикс замерзания: форсируем обновление при открытии и каждые 500мс пока окно открыто
   useEffect(() => {
     if (artOpen) {
@@ -358,6 +366,30 @@ const TrackInfo = React.memo(() => {
             className="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 outline-none animate-fade-in-up"
             onInteractOutside={(e) => e.preventDefault()}
           >
+            {/* Слои фонового оформления */}
+            <div className="absolute inset-0 bg-[#08080a] -z-10" />
+            
+            {showWallpaper && bgUrl && (
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 -z-10"
+                style={{
+                  backgroundImage: `url(${bgUrl})`,
+                  opacity: bgOpacity,
+                }}
+              />
+            )}
+
+            <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
+              {artworkFull && (
+                <img
+                  src={artworkFull}
+                  alt=""
+                  className="w-full h-full object-cover scale-[1.4] blur-[120px] opacity-20 saturate-[1.5]"
+                />
+              )}
+              <div className="absolute inset-0 bg-black/20" />
+            </div>
+
             {/* Кнопка закрытия */}
             <button
               type="button"
@@ -367,7 +399,7 @@ const TrackInfo = React.memo(() => {
               <X size={24} />
             </button>
 
-            <div className="flex flex-col items-center max-w-[500px] w-full">
+            <div className="flex flex-col items-center max-w-[500px] w-full relative z-10">
               
               {/* 1. Обложка */}
               <div className="relative group/big-art aspect-square w-full rounded-3xl overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.1]">
