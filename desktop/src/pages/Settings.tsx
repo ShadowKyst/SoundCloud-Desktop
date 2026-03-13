@@ -344,23 +344,34 @@ const ThemeSection = React.memo(function ThemeSection() {
   const accentColor = useSettingsStore((s) => s.accentColor);
   const backgroundImage = useSettingsStore((s) => s.backgroundImage);
   const backgroundOpacity = useSettingsStore((s) => s.backgroundOpacity);
+  const showWallpaperInLyrics = useSettingsStore((s) => s.showWallpaperInLyrics);
   const setAccentColor = useSettingsStore((s) => s.setAccentColor);
   const setBackgroundOpacity = useSettingsStore((s) => s.setBackgroundOpacity);
   const resetTheme = useSettingsStore((s) => s.resetTheme);
+  const setShowWallpaperInLyrics = useSettingsStore((s) => s.setShowWallpaperInLyrics);
 
   const colorInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <section className="bg-white/[0.02] border border-white/[0.05] backdrop-blur-[60px] rounded-3xl p-6 shadow-xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-[15px] font-bold text-white/80 tracking-tight">
-          {t('settings.appearance')}
-        </h3>
+      <div className="flex items-center justify-between py-2">
+        <div className="space-y-0.5">
+          <label className="text-[13px] text-white/80 font-medium">
+            {t('settings.showWallpaperInLyrics', 'Показывать обои в тексте')}
+          </label>
+          <p className="text-[11px] text-white/30">
+            {t('settings.showWallpaperInLyricsHint', 'Фон будет просвечивать сквозь панель с текстом')}
+          </p>
+        </div>
         <button
-          onClick={resetTheme}
-          className="text-[12px] text-white/30 hover:text-white/60 transition-colors cursor-pointer"
+          onClick={() => setShowWallpaperInLyrics(!showWallpaperInLyrics)}
+          className={`w-10 h-5 rounded-full transition-colors relative cursor-pointer ${
+            showWallpaperInLyrics ? 'bg-accent' : 'bg-white/10'
+          }`}
         >
-          {t('settings.resetDefaults')}
+          <div className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-transform ${
+            showWallpaperInLyrics ? 'translate-x-5' : 'translate-x-0'
+          }`} />
         </button>
       </div>
 

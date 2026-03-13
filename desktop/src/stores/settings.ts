@@ -7,11 +7,13 @@ export interface SettingsState {
   backgroundImage: string;
   backgroundOpacity: number;
   glassBlur: number;
+  showWallpaperInLyrics: boolean;
   setAccentColor: (color: string) => void;
   setBackgroundImage: (url: string) => void;
   setBackgroundOpacity: (opacity: number) => void;
   setGlassBlur: (blur: number) => void;
   resetTheme: () => void;
+  setShowWallpaperInLyrics: (val: boolean) => void;
 }
 
 const DEFAULTS = {
@@ -19,6 +21,7 @@ const DEFAULTS = {
   backgroundImage: '',
   backgroundOpacity: 0.15,
   glassBlur: 40,
+  showWallpaperInLyrics: false,
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -30,6 +33,7 @@ export const useSettingsStore = create<SettingsState>()(
       setBackgroundOpacity: (backgroundOpacity) => set({ backgroundOpacity }),
       setGlassBlur: (glassBlur) => set({ glassBlur }),
       resetTheme: () => set(DEFAULTS),
+      setShowWallpaperInLyrics: (showWallpaperInLyrics) => set({ showWallpaperInLyrics }),
     }),
     {
       name: 'sc-settings',

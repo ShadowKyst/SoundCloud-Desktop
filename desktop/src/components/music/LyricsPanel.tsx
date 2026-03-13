@@ -20,6 +20,8 @@ import { searchLyrics } from '../../lib/lyrics';
 import { useLyricsStore } from '../../stores/lyrics';
 import { usePlayerStore } from '../../stores/player';
 import { ProgressSlider, ProgressTime } from '../layout/NowPlayingBar';
+import { useSettingsStore } from '../../stores/settings';
+import { getWallpaperUrl } from '../../lib/cache';
 
 /* ── Color extraction ──────────────────────────────────────── */
 
@@ -204,6 +206,10 @@ export const LyricsPanel = React.memo(() => {
   const { t } = useTranslation();
   const colorRef = useRef<[number, number, number]>([255, 85, 0]);
   const prevArtRef = useRef<string | null>(null);
+  const bgName = useSettingsStore((s) => s.backgroundImage);
+  const bgOpacity = useSettingsStore((s) => s.backgroundOpacity);
+  const showWallpaper = useSettingsStore((s) => s.showWallpaperInLyrics);
+  const bgUrl = bgName ? getWallpaperUrl(bgName) : null;
 
   const { data: lyrics, isLoading } = useQuery({
     queryKey: ['lyrics', track?.user.username, track?.title],
@@ -239,7 +245,21 @@ export const LyricsPanel = React.memo(() => {
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col overflow-hidden animate-fade-in-up">
-      {/* Dynamic background */}
+      {/* 1. ЧЕРНАЯ ПОДЛОЖКА (скрывает интерфейс приложения) */}
+      <div className="absolute inset-0 bg-[#08080a]" />
+
+      {/* 2. КАСТОМНЫЕ ОБОИ (только если включено) */}
+      {showWallpaper && bgUrl && (
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700"
+          style={{
+            backgroundImage: `url(${bgUrl})`,
+            opacity: bgOpacity,
+          }}
+        />
+      )}
+
+      {/* 3. ЭМБИЕНТ-СВЕТ И ГРАДИЕНТЫ */}
       <div className="absolute inset-0 pointer-events-none">
         {artwork500 && (
           <img
@@ -252,9 +272,9 @@ export const LyricsPanel = React.memo(() => {
           className="absolute inset-0"
           style={{
             background: `
-              radial-gradient(ellipse at 25% 50%, rgba(${r},${g},${b},0.2) 0%, transparent 60%),
-              radial-gradient(ellipse at 75% 70%, rgba(${r},${g},${b},0.12) 0%, transparent 50%),
-              rgb(8, 8, 10)
+              radial-gradient(ellipse at 25% 50%, rgba(${r},${g},${b},0.15) 0%, transparent 60%),
+              radial-gradient(ellipse at 75% 70%, rgba(${r},${g},${b},0.1) 0%, transparent 50%),
+              rgba(0, 0, 0, 0.4)
             `,
           }}
         />
