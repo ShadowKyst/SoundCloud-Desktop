@@ -21,6 +21,7 @@ import {
   volume1Icon16,
   volume2Icon16,
   volumeXIcon16,
+  X
 } from '../../lib/icons';
 import { optimisticToggleLike } from '../../lib/likes';
 import { useLyricsStore } from '../../stores/lyrics';
@@ -310,6 +311,16 @@ const TrackInfo = React.memo(() => {
   const artworkFull = art(currentTrack?.artwork_url, 't500x500');
   const [artOpen, setArtOpen] = useState(false);
 
+  // Фикс замерзания: форсируем обновление при открытии и каждые 500мс пока окно открыто
+  useEffect(() => {
+    if (artOpen) {
+      const trigger = () => import('../../lib/audio').then(m => m.notify());
+      trigger();
+      const interval = setInterval(trigger, 500);
+      return () => clearInterval(interval);
+    }
+  }, [artOpen]);
+
   if (!currentTrack) {
     return (
       <div className="flex items-center gap-3.5 w-[280px] min-w-0">
@@ -342,42 +353,85 @@ const TrackInfo = React.memo(() => {
           </div>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/95 backdrop-blur-3xl transition-all duration-500" />
           <Dialog.Content
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-12 outline-none"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setArtOpen(false);
-            }}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 outline-none animate-fade-in-up"
             onInteractOutside={(e) => e.preventDefault()}
           >
+            {/* Кнопка закрытия */}
             <button
               type="button"
               onClick={() => setArtOpen(false)}
-              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.15] flex items-center justify-center text-white/60 hover:text-white transition-all duration-200 cursor-pointer"
+              className="absolute top-8 right-8 w-12 h-12 rounded-full bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/40 hover:text-white transition-all duration-200 cursor-pointer"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M12 4L4 12M4 4l8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <X size={24} />
             </button>
-            {artworkFull && (
-              <img
-                src={artworkFull}
-                alt={currentTrack.title}
-                className="max-w-full max-h-[calc(100vh-200px)] rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/[0.08] object-contain"
-              />
-            )}
-            <div className="mt-6 text-center max-w-md">
-              <p className="text-lg font-semibold text-white/90 truncate">{currentTrack.title}</p>
-              <p className="text-sm text-white/40 mt-1 truncate">{currentTrack.user.username}</p>
+
+            <div className="flex flex-col items-center max-w-[500px] w-full">
+              
+              {/* 1. Обложка */}
+              <div className="relative group/big-art aspect-square w-full rounded-3xl overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.8)] ring-1 ring-white/[0.1]">
+                {artworkFull && (
+                  <img
+                    src={artworkFull}
+                    alt={currentTrack.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover/big-art:scale-105"
+                  />
+                )}
+                
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover/big-art:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-10">
+                  <div className="flex items-center gap-8">
+                    <ShuffleBtn />
+                    <PrevBtn />
+                    <div className="scale-[1.4]">
+                      <PlayPauseBtn />
+                    </div>
+                    <NextBtn />
+                    <RepeatBtn />
+                  </div>
+                  
+                  <div className="absolute bottom-8">
+                    <LikeButton trackUrn={currentTrack.urn} />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Текст инфо */}
+              <div className="mt-10 text-center w-full px-4">
+                <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight truncate">
+                  {currentTrack.title}
+                </h2>
+                <p 
+                  className="text-xl text-white/30 mt-3 hover:text-white/60 cursor-pointer transition-colors inline-block font-medium"
+                  onClick={() => {
+                    setArtOpen(false);
+                    navigate(`/user/${encodeURIComponent(currentTrack.user.urn)}`);
+                  }}
+                >
+                  {currentTrack.user.username}
+                </p>
+              </div>
+
+              {/* 3. Прогресс */}
+              <div className="mt-12 w-full px-2">
+                <ProgressSlider />
+                <div className="flex justify-center mt-4">
+                  <ProgressTime />
+                </div>
+              </div>
+
+              {/* 4. Минималистичная Громкость (без фона) */}
+              <div className="mt-10 flex items-center gap-3 w-[220px] opacity-40 hover:opacity-100 transition-opacity duration-300">
+                <ControlVolumeBtn size="sm" />
+                <VolumeSlider className="flex-1" />
+                <VolumeLabel />
+              </div>
+
             </div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
       <div className="min-w-0 flex-1">
         <p
           className="text-[13px] text-white/90 truncate font-medium cursor-pointer hover:text-white leading-tight transition-colors"
