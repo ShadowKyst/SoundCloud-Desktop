@@ -13,7 +13,7 @@ let fallbackDuration = 0;
 let rafId: number | null = null;
 const listeners = new Set<() => void>();
 
-function notify() {
+export function notify() {
   for (const l of listeners) l();
 }
 

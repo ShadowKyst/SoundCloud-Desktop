@@ -8,12 +8,14 @@ export interface SettingsState {
   backgroundOpacity: number;
   glassBlur: number;
   showWallpaperInLyrics: boolean;
+  showWallpaperInFocusMode: boolean;
   setAccentColor: (color: string) => void;
   setBackgroundImage: (url: string) => void;
   setBackgroundOpacity: (opacity: number) => void;
   setGlassBlur: (blur: number) => void;
   resetTheme: () => void;
   setShowWallpaperInLyrics: (val: boolean) => void;
+  setShowWallpaperInFocusMode: (val: boolean) => void;
 }
 
 const DEFAULTS = {
@@ -22,6 +24,7 @@ const DEFAULTS = {
   backgroundOpacity: 0.15,
   glassBlur: 40,
   showWallpaperInLyrics: false,
+  showWallpaperInFocusMode: false,
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -34,6 +37,7 @@ export const useSettingsStore = create<SettingsState>()(
       setGlassBlur: (glassBlur) => set({ glassBlur }),
       resetTheme: () => set(DEFAULTS),
       setShowWallpaperInLyrics: (showWallpaperInLyrics) => set({ showWallpaperInLyrics }),
+      setShowWallpaperInFocusMode: (showWallpaperInFocusMode) => set({ showWallpaperInFocusMode }),
     }),
     {
       name: 'sc-settings',
